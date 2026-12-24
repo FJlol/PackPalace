@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CrownCards Virtual</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--bg:#0b0a12;--panel:#171524;--line:#2c2840;--text:#f5f3ff;--muted:#a29dbb;--gold:#ffc83d}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2b1d55,var(--bg) 55%) var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;-webkit-text-size-adjust:100%}
+body.locked{overflow:hidden}
+button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation;color:inherit}
+[hidden]{display:none!important}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;background:#0f0d19;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;color:var(--gold)}
+.tabs{display:flex;gap:4px}.tabs button{background:none;border:0;padding:9px 18px;border-radius:99px;color:var(--muted);font-weight:700}.tabs i{font-style:normal;margin-right:7px}.tabs .active{background:#2c2250;color:#fff}
+.coins{background:var(--panel);border:1px solid #6b5420;border-radius:99px;padding:8px 14px;color:var(--gold)}
+main{max-width:1000px;margin:auto;padding:20px}
+.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}h1{font-size:28px}h2{font-size:18px;margin:0 0 8px}
+.btn{border:0;border-radius:10px;padding:12px 18px;min-height:44px;font-weight:800;background:var(--gold);color:#241a00}
+.btn.ghost{background:var(--panel);border:1px solid var(--line);color:var(--text)}
+.btn.sell{width:100%;margin-top:6px;padding:9px 4px;font-size:13px;background:#2a2542;color:var(--gold)}
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pack{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px}
+.foil{width:120px;height:170px;justify-self:center;border-radius:8px;border-block:8px dashed #fff6;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:56px;background:linear-gradient(135deg,#3b82f6,#a5d8ff 45%,#4338ca)}
+.adventure .foil{background:linear-gradient(135deg,#e11d74,#ffc1a1 45%,#7c2d92)}
+.legendary .foil{background:linear-gradient(135deg,#b7791f,#fff0a8 45%,#8b5a00)}
+.foil small{font-size:13px;font-weight:800}
+.pack ul{list-style:none;padding:0;margin:0 0 12px;font-size:13px}.pack li{display:flex;justify-content:space-between;padding:2px 0}.pack .btn{width:100%}
+.common{--r:#b8bfd0}.uncommon{--r:#4ade80}.rare{--r:#4ea8ff}.ultra-rare{--r:#c46bff}.secret-rare{--r:#ffc83d}
+li span,li b{color:var(--r)}
+.toolbar{display:flex;gap:8px;margin-bottom:14px}input,select{font-size:16px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}input{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;width:100%}
+.card{border:2px solid var(--r);border-radius:12px;background:var(--panel);padding:8px;text-align:center}
+.art{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:58px;margin-bottom:6px}
+.card b,.card small,.card .tag{display:block}.card small{color:var(--muted);font-size:11px}.tag{color:var(--r);font-weight:800;font-size:12px;margin-top:4px}
+.empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:30px}
+footer{color:var(--muted);font-size:11px;padding:30px 0}
+.opener{position:fixed;inset:0;z-index:10;background:radial-gradient(circle,#241a45,#08070e 70%) #08070e;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.opener-top{display:flex;justify-content:space-between;align-items:center}
+.stage{margin:auto;width:100%;max-width:800px;display:flex;flex-direction:column;align-items:center;gap:18px;padding:16px 0}
+.call{font-size:30px;font-weight:900;margin:0;color:var(--r,#fff)}
+.reel{width:100%;overflow:hidden;position:relative;height:160px;flex:none}
+.reel:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--gold)}
+.strip{position:absolute;left:50%;top:10px;display:flex;gap:8px;transition:transform 2.8s cubic-bezier(.08,.7,.1,1);will-change:transform}
+.tile,.back{border:3px solid var(--r);background:linear-gradient(160deg,#27203f,#100d1c);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--r);border-radius:12px}
+.tile{flex:0 0 96px;height:140px}.tile i{font-size:36px;font-style:normal}.tile small{font-size:11px;font-weight:800}
+.flip{width:220px;height:320px;flex:none;-webkit-perspective:1000px;perspective:1000px}
+.flipper{position:relative;width:100%;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .7s}
+.flip.open .flipper{transform:rotateY(180deg)}
+.back,.front{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.back{box-shadow:0 0 45px var(--r);-webkit-transform:rotateY(0);transform:rotateY(0)}.back i{font-size:80px;font-style:normal}.back b{font-size:22px}
+.front{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}.front .card{height:100%;padding:12px}.front b{font-size:20px}
+.after{display:flex;gap:10px;min-height:44px;flex-wrap:wrap;justify-content:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(85px + env(safe-area-inset-bottom));z-index:20;background:#fff;color:#14111f;border-radius:10px;padding:11px 16px;width:max-content;max-width:90vw;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:700px){
+ main{padding:14px 14px calc(90px + env(safe-area-inset-bottom))}
+ .topbar{padding-inline:14px}
+ .tabs{position:fixed;left:0;right:0;bottom:0;background:#0f0d19;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:6}
+ .tabs button{flex:1;padding:6px;font-size:12px}.tabs i{display:block;margin:0;font-size:19px}
+ .packs{grid-template-columns:1fr}.pack{grid-template-columns:100px 1fr;align-items:center;padding:12px;gap:12px}.foil{width:96px;height:140px;font-size:42px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <b class="brand">♛ CrownCards</b>
+  <nav class="tabs">
+    <button data-page="packs" class="active"><i>▣</i>Packs</button>
+    <button data-page="collection"><i>▤</i>Vault</button>
+    <button data-page="market"><i>⇄</i>Shop</button>
+  </nav>
+  <div class="coins">◉ <b id="coinBalance">0</b></div>
+</header>
+<main>
+  <section class="page active" id="page-packs">
+    <div class="heading"><h1>Rip a pack</h1><button class="btn ghost" data-daily>Claim 250 daily coins</button></div>
+    <div class="packs" id="packGrid"></div>
+  </section>
+  <section class="page" id="page-collection">
+    <div class="heading"><h1>Your vault</h1><button class="btn ghost" id="sellDupes">Sell duplicates</button></div>
+    <div class="toolbar"><input id="cardSearch" type="search" placeholder="Search cards" aria-label="Search cards"><select id="rarityFilter" aria-label="Filter by rarity"><option value="all">All rarities</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Ultra Rare</option><option>Secret Rare</option></select></div>
+    <div class="cards" id="collectionGrid"></div>
+  </section>
+  <section class="page" id="page-market">
+    <div class="heading"><h1>Card shop</h1></div>
+    <div class="cards" id="marketGrid"></div>
+  </section>
+  <footer>Unofficial fan-made game with virtual coins only. Not affiliated with Nintendo or The Pokémon Company.</footer>
+</main>
+<div class="opener" id="opener" hidden role="dialog" aria-modal="true" aria-label="Pack opening">
+  <div class="opener-top"><span id="progress"></span><button class="btn ghost" id="skip">Skip to results</button></div>
+  <div class="stage" id="stage"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Original placeholder card data for a fan-made demo. No official card artwork is bundled. */
+window.CARD_DATA = [
+ {id:"pika",name:"Pikachu",emoji:"⚡",type:"Electric",rarity:"Rare",power:60,colors:["#f8d96b","#d99135"]},
+ {id:"char",name:"Charmander",emoji:"🔥",type:"Fire",rarity:"Uncommon",power:50,colors:["#ffad69","#d95d43"]},
+ {id:"bulba",name:"Bulbasaur",emoji:"🌿",type:"Grass",rarity:"Uncommon",power:45,colors:["#9dd6a2","#438d70"]},
+ {id:"squirt",name:"Squirtle",emoji:"💧",type:"Water",rarity:"Common",power:40,colors:["#9bcff1","#4b86c5"]},
+ {id:"eevee",name:"Eevee",emoji:"🦊",type:"Normal",rarity:"Common",power:35,colors:["#d9b28b","#9b7355"]},
+ {id:"snorlax",name:"Snorlax",emoji:"💤",type:"Normal",rarity:"Rare",power:90,colors:["#9db8d1","#526e9b"]},
+ {id:"mew",name:"Mew",emoji:"🌸",type:"Psychic",rarity:"Ultra Rare",power:100,colors:["#e9a9d5","#9e70bc"]},
+ {id:"dragon",name:"Dragonite",emoji:"🐉",type:"Dragon",rarity:"Ultra Rare",power:120,colors:["#f1ad70","#b86c47"]},
+ {id:"gengar",name:"Gengar",emoji:"👻",type:"Psychic",rarity:"Rare",power:80,colors:["#b59ae6","#62508e"]},
+ {id:"mewtwo",name:"Mewtwo",emoji:"🧬",type:"Psychic",rarity:"Secret Rare",power:150,colors:["#c9b5ed","#705b9e"]},
+ {id:"lucario",name:"Lucario",emoji:"🥋",type:"Fighting",rarity:"Rare",power:85,colors:["#8db8d8","#4b658d"]},
+ {id:"togepi",name:"Togepi",emoji:"🥚",type:"Fairy",rarity:"Common",power:25,colors:["#f3e6a6","#d6aa71"]},
+ {id:"umbreon",name:"Umbreon",emoji:"🌙",type:"Dark",rarity:"Ultra Rare",power:110,colors:["#59608a","#23263f"]},
+ {id:"zard",name:"Charizard",emoji:"🐲",type:"Fire",rarity:"Secret Rare",power:160,colors:["#ff9a4d","#a82f2f"]},
+ {id:"ray",name:"Rayquaza",emoji:"🐍",type:"Dragon",rarity:"Secret Rare",power:170,colors:["#63d6a0","#146350"]}
+];
+// odds are percentages per card: Common, Uncommon, Rare, Ultra Rare, Secret Rare
+window.RARITIES = ["Common","Uncommon","Rare","Ultra Rare","Secret Rare"];
+window.SELL_VALUE = {"Common":4,"Uncommon":8,"Rare":20,"Ultra Rare":70,"Secret Rare":250};
+window.PACK_DATA = [
+ {id:"starter",name:"Starter Pack",price:100,symbol:"✦",odds:[35,30,22,10,3]},
+ {id:"adventure",name:"Adventure Pack",price:175,symbol:"⚡",odds:[22,28,28,16,6]},
+ {id:"legendary",name:"Legendary Pack",price:300,symbol:"♛",odds:[8,17,35,28,12]}
+];
+window.MARKET_SEED = [
+ {id:"listing-1",cardId:"snorlax",price:180,seller:"CardNinja"},
+ {id:"listing-2",cardId:"dragon",price:420,seller:"PokeFan"},
+ {id:"listing-3",cardId:"pika",price:220,seller:"TrainerAsh"},
+ {id:"listing-4",cardId:"gengar",price:275,seller:"GhostType"}
+];
+</script>
+<script>
+(() => {
+"use strict";
+const KEY = "crowncards-demo-v1";
+const $ = s => document.querySelector(s);
+const money = n => Number(n).toLocaleString("en-CA");
+const cardById = id => window.CARD_DATA.find(c => c.id === id);
+const slug = r => r.toLowerCase().replace(" ", "-");
+const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+const state = load();
+let pulled = [], index = 0, timers = [], toastTimer;
+
+function load() {
+  let s;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!s || typeof s.coins !== "number" || !Array.isArray(s.collection) || !Array.isArray(s.listings))
+    s = { coins: 1000, collection: [], packsOpened: 0, lastDaily: null, listings: window.MARKET_SEED.map(x => ({ ...x })) };
+  // Old versions had player listings: give those cards back.
+  s.collection.forEach(c => delete c.listed);
+  s.listings = s.listings.filter(l => !l.ownerUid);
+  return s;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { toast("Couldn't save. Private browsing may be blocking storage."); }
+  render();
+}
+function toast(msg) {
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+// Fair roll: one random number against the published odds. No pity, no hidden adjustments.
+function rollCard(odds) {
+  let roll = Math.random() * 100, i = 0;
+  while (i < odds.length - 1 && roll >= odds[i]) roll -= odds[i++];
+  const pool = window.CARD_DATA.filter(c => c.rarity === window.RARITIES[i]);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function face(c) {
+  return `<div class="card ${slug(c.rarity)}"><div class="art" style="background:linear-gradient(150deg,${c.colors[0]},${c.colors[1]})">${c.emoji}</div><b>${c.name}</b><small>${c.type}, ${c.power} power</small><span class="tag">${c.rarity}</span></div>`;
+}
+function sellButton(item) {
+  const c = cardById(item.cardId);
+  return `<button class="btn sell" data-sell="${item.uid}">Sell for ◉ ${window.SELL_VALUE[c.rarity]}</button>`;
+}
+
+function openPack(id) {
+  const pack = window.PACK_DATA.find(p => p.id === id);
+  if (!pack) return;
+  if (state.coins < pack.price) return toast("Not enough coins. Sell cards or claim your daily reward.");
+  state.coins -= pack.price; state.packsOpened++;
+  pulled = Array.from({ length: 5 }, () => ({ uid: uid(), cardId: rollCard(pack.odds).id, obtainedAt: Date.now() }));
+  state.collection.push(...pulled); save(); // saved before the animation, so a refresh loses nothing
+  index = 0;
+  $("#opener").hidden = false; document.body.classList.add("locked");
+  roll(pack);
+}
+
+function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+function stop() { timers.forEach(clearTimeout); timers = []; }
+
+function roll(pack) {
+  stop();
+  const card = cardById(pulled[index].cardId), STOP = 30;
+  $("#progress").textContent = `Card ${index + 1} of ${pulled.length}`;
+  $("#skip").hidden = false;
+  // Filler tiles use the same odds as real pulls, so there are no fake near-misses.
+  const tiles = Array.from({ length: STOP + 5 }, (_, i) => i === STOP ? card : rollCard(pack.odds));
+  $("#stage").innerHTML = `<p class="call">Rolling…</p><div class="reel"><div class="strip">${tiles.map(c => `<div class="tile ${slug(c.rarity)}"><i>♛</i><small>${c.rarity}</small></div>`).join("")}</div></div>`;
+  const strip = $(".strip");
+  strip.getBoundingClientRect(); // forces layout so Safari animates from the start
+  strip.style.transform = `translate3d(-${STOP * 104 + 48}px,0,0)`;
+  later(() => showBack(pack, card), 3000);
+}
+
+function showBack(pack, card) {
+  $("#stage").innerHTML = `<p class="call ${slug(card.rarity)}">${card.rarity}!</p><div class="flip ${slug(card.rarity)}"><div class="flipper"><div class="back"><i>♛</i><b>${card.rarity}</b></div><div class="front">${face(card)}</div></div></div><div class="after"></div>`;
+  later(() => {
+    $(".flip").classList.add("open");
+    later(() => {
+      const last = index === pulled.length - 1;
+      $(".after").innerHTML = `<button class="btn" id="next">${last ? "See all 5 cards" : "Roll next card"}</button>`;
+      $("#next").onclick = () => { if (last) return summary(); index++; roll(pack); };
+    }, 700);
+  }, 1300);
+}
+
+function summary() {
+  stop();
+  const left = pulled.filter(p => state.collection.some(c => c.uid === p.uid));
+  const total = left.reduce((n, p) => n + window.SELL_VALUE[cardById(p.cardId).rarity], 0);
+  $("#progress").textContent = "Your pull"; $("#skip").hidden = true;
+  $("#stage").innerHTML = `<div class="cards">${left.map(p => `<div>${face(cardById(p.cardId))}${sellButton(p)}</div>`).join("")}</div><div class="after">${left.length ? `<button class="btn ghost" id="sellAll">Sell all for ◉ ${money(total)}</button>` : ""}<button class="btn" id="done">Done</button></div>`;
+  $("#done").onclick = () => { $("#opener").hidden = true; document.body.classList.remove("locked"); };
+  if (left.length) $("#sellAll").onclick = e => confirmTap(e.target, () => sell(left.map(p => p.uid)));
+}
+
+function sell(uids) {
+  const set = new Set(uids);
+  const sold = state.collection.filter(c => set.has(c.uid));
+  if (!sold.length) return;
+  const total = sold.reduce((n, c) => n + window.SELL_VALUE[cardById(c.cardId).rarity], 0);
+  state.collection = state.collection.filter(c => !set.has(c.uid));
+  state.coins += total; save();
+  if (!$("#opener").hidden) summary();
+  toast(`Sold for ${money(total)} coins`);
+}
+function confirmTap(button, action) {
+  if (button.dataset.armed) return action();
+  const text = button.textContent;
+  button.dataset.armed = "1"; button.textContent = "Tap again to confirm";
+  setTimeout(() => { delete button.dataset.armed; button.textContent = text; }, 2500);
+}
+function claimDaily() {
+  const today = new Date().toLocaleDateString("en-CA");
+  if (state.lastDaily === today) return toast("Already claimed today.");
+  state.lastDaily = today; state.coins += 250; save(); toast("+250 coins");
+}
+function buy(id) {
+  const l = state.listings.find(x => x.id === id && !x.sold);
+  if (!l) return;
+  if (state.coins < l.price) return toast("Not enough coins for this card.");
+  state.coins -= l.price; l.sold = true;
+  state.collection.push({ uid: uid(), cardId: l.cardId, obtainedAt: Date.now() });
+  save(); toast("Added to your vault");
+}
+
+function render() {
+  $("#coinBalance").textContent = money(state.coins);
+  $("#packGrid").innerHTML = window.PACK_DATA.map(p => `<article class="pack ${p.id}"><div class="foil">${p.symbol}<small>5 cards</small></div><div><h2>${p.name}</h2><ul>${window.RARITIES.map((r, i) => `<li class="${slug(r)}"><span>${r}</span><b>${p.odds[i]}%</b></li>`).join("")}</ul><button class="btn" data-open-pack="${p.id}">Open for ◉ ${p.price}</button></div></article>`).join("");
+  const q = $("#cardSearch").value.trim().toLowerCase(), filter = $("#rarityFilter").value;
+  const shown = state.collection
+    .filter(i => { const c = cardById(i.cardId); return c && c.name.toLowerCase().includes(q) && (filter === "all" || c.rarity === filter); })
+    .sort((a, b) => window.RARITIES.indexOf(cardById(b.cardId).rarity) - window.RARITIES.indexOf(cardById(a.cardId).rarity));
+  $("#collectionGrid").innerHTML = shown.map(i => `<div>${face(cardById(i.cardId))}${sellButton(i)}</div>`).join("") || `<p class="empty">No cards here yet. Open a pack to fill your vault.</p>`;
+  $("#marketGrid").innerHTML = state.listings.filter(l => !l.sold).map(l => `<div>${face(cardById(l.cardId))}<button class="btn sell" data-buy="${l.id}">Buy for ◉ ${l.price}</button></div>`).join("") || `<p class="empty">The shop is sold out.</p>`;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if (d.page) {
+    document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === `page-${d.page}`));
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b === t));
+    scrollTo(0, 0);
+  } else if (d.openPack) openPack(d.openPack);
+  else if (d.sell) {
+    const item = state.collection.find(c => c.uid === d.sell);
+    if (!item) return;
+    // Ultra and Secret Rares need a second tap so you can't sell one by accident.
+    if (window.SELL_VALUE[cardById(item.cardId).rarity] >= 70) confirmTap(t, () => sell([item.uid]));
+    else sell([item.uid]);
+  } else if (d.buy) buy(d.buy);
+  else if ("daily" in d) claimDaily();
+});
+$("#skip").addEventListener("click", summary);
+$("#sellDupes").addEventListener("click", e => {
+  const seen = new Set();
+  const dupes = state.collection.filter(c => seen.has(c.cardId) || !seen.add(c.cardId)).map(c => c.uid);
+  if (!dupes.length) return toast("No duplicates to sell.");
+  confirmTap(e.target, () => sell(dupes));
+});
+$("#cardSearch").addEventListener("input", render);
+$("#rarityFilter").addEventListener("change", render);
+render();
+})();
+</script>
+</body>
+</html>
