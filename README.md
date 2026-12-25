@@ -16,8 +16,7 @@ Run the installer
 # After Installation
 
 After installation finishes, you’ll see a shortcut “PackPalace” in your Start menu (or on the desktop if you chose that option). Click it to start.
-or – you can also open the game directly from the install folder: go to the folder you installed to (usually C:\Program Files\PackPalace\) and double‑click packpalace.exe.
-Play!
+or – you can also open the game directly from the install folder: go to the folder you installed to (usually C:\Users\Ryan\AppData\Local\Programs\packpalace.
 
 # Game Guide
 
