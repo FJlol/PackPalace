@@ -27,7 +27,7 @@ Use the tabs at the top (Packs, Vault, Index, Challenges, Games) or click the bu
 Go to Settings → Apps → Installed apps, find PackPalace, and select Uninstall, or run the installer again and choose “Remove”.
 
 # How To Intall (IOS & Android)
-Open this link: https://fjlol.github.io/crowncards-free/
+Open this link: https://fjlol.github.io/PackPalace/
 On Iphone: Share + Add To Home Screen
 On Android: More (three dots next to the address bar) + More (the three dots next to the address bar), select Install and create shortcut (or Add to Home screen) 
 
